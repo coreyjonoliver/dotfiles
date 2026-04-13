@@ -46,10 +46,51 @@ if (Get-Command git -ErrorAction SilentlyContinue) {
     }
 }
 
+# -- 4. Enable Remote Desktop with session takeover (requires admin) ----------
+$isAdmin = ([Security.Principal.WindowsPrincipal] `
+    [Security.Principal.WindowsIdentity]::GetCurrent()
+).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+
+if ($isAdmin) {
+    # Enable RDP
+    $rdpKey = "HKLM:\System\CurrentControlSet\Control\Terminal Server"
+    $currentValue = (Get-ItemProperty -Path $rdpKey -Name "fDenyTSConnections" -ErrorAction SilentlyContinue).fDenyTSConnections
+    if ($currentValue -ne 0) {
+        Set-ItemProperty -Path $rdpKey -Name "fDenyTSConnections" -Value 0
+        Write-Host "    [OK] Remote Desktop enabled"
+    } else {
+        Write-Host "    [OK] Remote Desktop already enabled"
+    }
+
+    # Allow session takeover without user permission (Shadow = 2)
+    $shadowKey = "HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services"
+    if (-not (Test-Path $shadowKey)) {
+        New-Item -Path $shadowKey -Force | Out-Null
+    }
+    $currentShadow = (Get-ItemProperty -Path $shadowKey -Name "Shadow" -ErrorAction SilentlyContinue).Shadow
+    if ($currentShadow -ne 2) {
+        Set-ItemProperty -Path $shadowKey -Name "Shadow" -Value 2
+        Write-Host "    [OK] Session takeover enabled (no user prompt)"
+    } else {
+        Write-Host "    [OK] Session takeover already configured"
+    }
+
+    # Enable RDP firewall rule
+    $fwRule = Get-NetFirewallRule -DisplayGroup "Remote Desktop" -ErrorAction SilentlyContinue | Where-Object { $_.Enabled -eq "False" }
+    if ($fwRule) {
+        Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+        Write-Host "    [OK] Remote Desktop firewall rule enabled"
+    } else {
+        Write-Host "    [OK] Remote Desktop firewall rule already enabled"
+    }
+} else {
+    Write-Host "    [!] Skipping RDP config (run as admin to enable)"
+}
+
 Write-Host "==> Windows configuration complete"
 
 {{ if .use_1password -}}
-# -- 4. 1Password manual configuration ----------------------------------------
+# -- 5. 1Password manual configuration ----------------------------------------
 
 Write-Host @'
 
