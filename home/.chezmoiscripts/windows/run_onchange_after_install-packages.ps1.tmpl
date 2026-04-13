@@ -18,17 +18,48 @@ $packages = @(
 {{- end }}
 )
 
+$wingetArgs = @(
+    "--accept-package-agreements"
+    "--accept-source-agreements"
+    "--disable-interactivity"
+)
+
+function Install-WingetPackage {
+    param([string]$PackageId)
+    
+    $maxRetries = 3
+    $retryDelay = 30
+    
+    for ($attempt = 1; $attempt -le $maxRetries; $attempt++) {
+        # Try user scope first
+        winget install -e --id $PackageId --scope user @wingetArgs 2>$null
+        if ($LASTEXITCODE -eq 0) { return $true }
+        
+        # Fall back to machine scope
+        winget install -e --id $PackageId --scope machine @wingetArgs 2>$null
+        if ($LASTEXITCODE -eq 0) { return $true }
+        
+        # Exit code 1618 = another install in progress
+        if ($LASTEXITCODE -eq 1618 -and $attempt -lt $maxRetries) {
+            Write-Host "    [!] Another installer running, retrying in ${retryDelay}s ($attempt/$maxRetries)..."
+            Start-Sleep -Seconds $retryDelay
+        } else {
+            return $false
+        }
+    }
+    return $false
+}
+
 foreach ($pkg in $packages) {
     $installed = winget list --exact --id $pkg 2>$null
     if ($LASTEXITCODE -eq 0 -and $installed -match $pkg) {
         Write-Host "    [OK] $pkg already installed"
     } else {
         Write-Host "    -> Installing $pkg..."
-        # Try user scope first (no UAC), fall back to machine scope if needed
-        winget install -e --id $pkg --scope user --accept-package-agreements --accept-source-agreements --wait 2>$null
-        if ($LASTEXITCODE -ne 0) {
-            Write-Host "    -> User scope failed, trying machine scope (may require admin)..."
-            winget install -e --id $pkg --scope machine --accept-package-agreements --accept-source-agreements --wait
+        if (Install-WingetPackage -PackageId $pkg) {
+            Write-Host "    [OK] $pkg installed"
+        } else {
+            Write-Host "    [!] $pkg failed to install (exit code: $LASTEXITCODE)"
         }
     }
 }
