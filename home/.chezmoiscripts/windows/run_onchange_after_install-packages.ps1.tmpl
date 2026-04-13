@@ -25,10 +25,10 @@ foreach ($pkg in $packages) {
     } else {
         Write-Host "    -> Installing $pkg..."
         # Try user scope first (no UAC), fall back to machine scope if needed
-        winget install -e --id $pkg --scope user --accept-package-agreements --accept-source-agreements 2>$null
+        winget install -e --id $pkg --scope user --accept-package-agreements --accept-source-agreements --wait 2>$null
         if ($LASTEXITCODE -ne 0) {
             Write-Host "    -> User scope failed, trying machine scope (may require admin)..."
-            winget install -e --id $pkg --scope machine --accept-package-agreements --accept-source-agreements
+            winget install -e --id $pkg --scope machine --accept-package-agreements --accept-source-agreements --wait
         }
     }
 }
