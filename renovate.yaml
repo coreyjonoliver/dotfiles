@@ -6,7 +6,7 @@
     {
       "customType": "regex",
       "description": "Update GitHub archive URLs in chezmoi external config",
-      "fileMatch": ["^home/\\.chezmoiexternal\\.toml$"],
+      "fileMatch": ["^home/\\.chezmoiexternal\\.toml(\\.tmpl)?$"],
       "matchStrings": [
         "url\\s*=\\s*\"https://github\\.com/(?<depName>[^/]+/[^/]+)/archive/refs/tags/(?<currentValue>[^\"]+)\\.tar\\.gz\""
       ],
