@@ -5,7 +5,41 @@ $ErrorActionPreference = "Stop"
 
 Write-Host "==> Configuring Windows settings..."
 
-# -- 1. Deploy Windows Terminal settings --------------------------------------
+# -- 1. Install Meslo Nerd Font -----------------------------------------------
+$fontName = "MesloLGS Nerd Font"
+$fontInstalled = Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts" -ErrorAction SilentlyContinue |
+    Get-Member -MemberType NoteProperty |
+    Where-Object { $_.Name -like "*MesloLGS*Nerd*" }
+
+if (-not $fontInstalled) {
+    Write-Host "    -> Installing Meslo Nerd Font..."
+    $fontUrl = "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Meslo.zip"
+    $tempDir = Join-Path $env:TEMP "meslo-nerd-font"
+    $zipPath = Join-Path $env:TEMP "Meslo.zip"
+    
+    try {
+        Invoke-WebRequest -Uri $fontUrl -OutFile $zipPath -UseBasicParsing
+        Expand-Archive -Path $zipPath -DestinationPath $tempDir -Force
+        
+        $fonts = Get-ChildItem -Path $tempDir -Filter "MesloLGSNerdFont*.ttf"
+        $fontsFolder = (New-Object -ComObject Shell.Application).Namespace(0x14)
+        
+        foreach ($font in $fonts) {
+            $fontsFolder.CopyHere($font.FullName, 0x10)
+        }
+        
+        Write-Host "    [OK] Meslo Nerd Font installed"
+    } catch {
+        Write-Host "    [!] Failed to install font: $_"
+    } finally {
+        Remove-Item -Path $zipPath -ErrorAction SilentlyContinue
+        Remove-Item -Path $tempDir -Recurse -ErrorAction SilentlyContinue
+    }
+} else {
+    Write-Host "    [OK] Meslo Nerd Font already installed"
+}
+
+# -- 2. Deploy Windows Terminal settings --------------------------------------
 $WTSettingsDir = Join-Path $env:LOCALAPPDATA "Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState"
 $WTSettingsSource = Join-Path $HOME ".config\windows-terminal\settings.json"
 $WTSettingsDest = Join-Path $WTSettingsDir "settings.json"
@@ -21,7 +55,7 @@ if (Test-Path $WTSettingsSource) {
     Write-Host "    [!] Windows Terminal settings source not found"
 }
 
-# -- 2. Ensure ~/.local/bin is on user PATH -----------------------------------
+# -- 3. Ensure ~/.local/bin is on user PATH -----------------------------------
 $LocalBin = Join-Path $HOME ".local\bin"
 if (-not (Test-Path $LocalBin)) {
     New-Item -ItemType Directory -Path $LocalBin -Force | Out-Null
@@ -35,7 +69,7 @@ if ($UserPath -notlike "*$LocalBin*") {
     Write-Host "    [OK] $LocalBin already on PATH"
 }
 
-# -- 3. Configure Git to use Windows credential manager -----------------------
+# -- 4. Configure Git to use Windows credential manager -----------------------
 if (Get-Command git -ErrorAction SilentlyContinue) {
     $currentHelper = git config --global credential.helper 2>$null
     if ($currentHelper -ne "manager") {
@@ -46,7 +80,7 @@ if (Get-Command git -ErrorAction SilentlyContinue) {
     }
 }
 
-# -- 4. Enable Remote Desktop with session takeover (requires admin) ----------
+# -- 5. Enable Remote Desktop with session takeover (requires admin) ----------
 $isAdmin = ([Security.Principal.WindowsPrincipal] `
     [Security.Principal.WindowsIdentity]::GetCurrent()
 ).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
@@ -90,7 +124,7 @@ if ($isAdmin) {
 Write-Host "==> Windows configuration complete"
 
 {{ if .use_1password -}}
-# -- 5. 1Password manual configuration ----------------------------------------
+# -- 6. 1Password manual configuration ----------------------------------------
 
 Write-Host @'
 
