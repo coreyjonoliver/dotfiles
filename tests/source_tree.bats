@@ -70,6 +70,22 @@ setup() {
     grep -q "windows" "${ROOT_DIR}/home/private_dot_ssh/config.tmpl"
 }
 
+@test "macOS ssh config keeps the 1Password agent opt-in" {
+    local config="${ROOT_DIR}/home/private_dot_ssh/config.tmpl"
+    local include_line agent_line
+    include_line="$(grep -n '^Include ~/.ssh/config.local$' "$config" | cut -d: -f1)"
+    agent_line="$(grep -n '^    IdentityAgent none$' "$config" | cut -d: -f1)"
+    [ -n "$include_line" ]
+    [ -n "$agent_line" ]
+    [ "$include_line" -lt "$agent_line" ]
+}
+
+@test "1Password agent key list is created once, never overwritten" {
+    local dir="${ROOT_DIR}/home/dot_config/private_1Password/ssh"
+    [ -f "${dir}/create_agent.toml" ]
+    [ ! -e "${dir}/agent.toml" ]
+}
+
 @test "packages.toml has both darwin and windows sections" {
     grep -q "\[darwin\]" "${ROOT_DIR}/home/.chezmoidata/packages.toml"
     grep -q "\[windows\]" "${ROOT_DIR}/home/.chezmoidata/packages.toml"

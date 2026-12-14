@@ -1,10 +1,19 @@
 {{- if eq .chezmoi.os "darwin" }}
-# --- 1Password SSH Agent ---
-# Uses the 1Password SSH agent for key management.
-# Keys are stored in 1Password and never touch disk.
+# --- Machine-local hosts ---
+# Not managed by chezmoi; a missing file is ignored. ssh keeps the first value
+# it reads, so this must stay above "Host *" for per-host opt-ins to work.
+Include ~/.ssh/config.local
+
+# --- 1Password SSH Agent (opt-in) ---
+# Off by default, so a host is only offered 1Password keys if you choose it.
+# To opt a host in, add this to ~/.ssh/config.local:
+#
+#   Host example.com
+#       IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+#
 # See: https://developer.1password.com/docs/ssh/agent/
 Host *
-    IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+    IdentityAgent none
 
 # --- 1Password SSH Bookmarks ---
 # Auto-generated host configs from 1Password SSH bookmarks.
