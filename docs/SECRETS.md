@@ -67,6 +67,28 @@ gh auth login --git-protocol https
 
 Commit signing is unaffected. Other SSH hosts can use the 1Password agent; see below.
 
+## Commit Signing
+
+With `use_1password = true`, Git signs commits through 1Password. To sign with a key on the machine instead, add this under `[data]` in `~/.config/chezmoi/chezmoi.toml`:
+
+```toml
+sign_with_1password = false
+```
+
+Then set the key in `~/.gitconfig`, which chezmoi doesn't manage:
+
+```bash
+git config --file ~/.gitconfig user.signingkey ~/.ssh/id_ed25519_signing.pub
+```
+
+## Machine-Local Shell Settings (macOS)
+
+`~/.zshrc` loads `~/.zshrc.local` last, if it exists. chezmoi doesn't manage that file, so keep tokens and private helpers there instead of in `~/.zshrc`, and limit it to your account:
+
+```bash
+chmod 600 ~/.zshrc.local
+```
+
 ## SSH Agent
 
 Once enabled, the dotfiles configure:

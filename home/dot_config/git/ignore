@@ -32,3 +32,7 @@ __pycache__/
 # Build
 dist/
 build/
+
+# Claude Code (per-machine files)
+**/.claude/settings.local.json
+**/.claude/.cc-writes/

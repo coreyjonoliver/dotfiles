@@ -256,7 +256,7 @@ If you fork or use this repo as a starting point for your own dotfiles, here are
    - macOS: Edit `home/.chezmoidata/packages.toml` to add/remove Homebrew packages. Update the 1Password SSH signing key in `home/dot_config/git/config.tmpl`.
    - Windows: Edit the `[windows.winget]` section in `packages.toml`. Adjust roles in `.chezmoi.toml.tmpl` as needed.
 
-7. **Update the Brave Private profile** (macOS) — Edit `home/dot_config/brave-private/allowlist.conf` to set your own allowed domains.
+7. **Update the Brave Private profile** (macOS) — Edit `~/.config/brave-private/allowlist.conf` to set your own allowed domains. chezmoi creates it once and never overwrites it; change the starting list in `home/dot_config/brave-private/create_allowlist.conf`.
 
 8. **Update the header banner** — Replace `.github/header.svg` with your own or edit the text.
 
