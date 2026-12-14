@@ -57,6 +57,16 @@ ssh-add -l               # Should list your 1Password SSH keys
 ssh -T git@github.com    # Should authenticate via 1Password
 ```
 
+## Git over HTTPS
+
+Git rewrites GitHub SSH URLs (`git@github.com:` and `ssh://git@github.com/`) to HTTPS, so cloning, fetching and pushing don't use an SSH key. On a new machine, log in once:
+
+```bash
+gh auth login --git-protocol https
+```
+
+The SSH agent still handles commit signing and other SSH hosts.
+
 ## SSH Agent
 
 Once enabled, the dotfiles configure:
