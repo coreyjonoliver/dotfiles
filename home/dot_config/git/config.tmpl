@@ -52,6 +52,12 @@
 [fetch]
     prune = true
 
+# Reach GitHub over HTTPS even when a remote or clone URL uses SSH.
+# Private repos and pushes need an HTTPS login: run `gh auth login` once.
+[url "https://github.com/"]
+    insteadOf = git@github.com:
+    insteadOf = ssh://git@github.com/
+
 [rebase]
     autoStash = true
 

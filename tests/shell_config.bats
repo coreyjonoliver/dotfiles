@@ -28,6 +28,13 @@ load helpers/setup
     grep -q "defaultBranch = main" "${CHEZMOI_TEST_HOME}/.config/git/config"
 }
 
+@test "git rewrites GitHub SSH URLs to HTTPS" {
+    run git config --file "${CHEZMOI_TEST_HOME}/.config/git/config" --get-all "url.https://github.com/.insteadOf"
+    [ "$status" -eq 0 ]
+    [ "${lines[0]}" = "git@github.com:" ]
+    [ "${lines[1]}" = "ssh://git@github.com/" ]
+}
+
 @test "git ignore includes .DS_Store" {
     grep -q ".DS_Store" "${CHEZMOI_TEST_HOME}/.config/git/ignore"
 }
