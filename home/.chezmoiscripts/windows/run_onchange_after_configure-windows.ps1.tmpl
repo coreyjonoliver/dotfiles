@@ -6,7 +6,6 @@ $ErrorActionPreference = "Stop"
 Write-Host "==> Configuring Windows settings..."
 
 # -- 1. Install Meslo Nerd Font -----------------------------------------------
-$fontName = "MesloLGS Nerd Font"
 $fontInstalled = Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts" -ErrorAction SilentlyContinue |
     Get-Member -MemberType NoteProperty |
     Where-Object { $_.Name -like "*MesloLGS*Nerd*" }

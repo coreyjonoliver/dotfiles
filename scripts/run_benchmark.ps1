@@ -23,11 +23,13 @@ if (-not (Get-Command hyperfine -ErrorAction SilentlyContinue)) {
     exit 1
 }
 
-# Run hyperfine and capture JSON output
+# Run hyperfine and capture JSON output. hyperfine 2 stopped using a shell by
+# default; ask for one so results stay comparable with older runs.
 $tempFile = [System.IO.Path]::GetTempFileName()
 $hyperfineJson = "${tempFile}.json"
 
 hyperfine `
+    --shell=default `
     --warmup 3 `
     --runs 10 `
     --export-json $hyperfineJson `
@@ -35,8 +37,13 @@ hyperfine `
 
 # Parse results
 $data = Get-Content $hyperfineJson -Raw | ConvertFrom-Json
-$mean = $data.results[0].mean
-$stddev = $data.results[0].stddev
+$stats = $data.results[0]
+# hyperfine 2 moved these under "summary".
+if ($stats.PSObject.Properties.Name -contains "summary") {
+    $stats = $stats.summary.time_wall_clock
+}
+$mean = $stats.mean
+$stddev = $stats.stddev
 
 # Write benchmark-action compatible JSON
 @"
