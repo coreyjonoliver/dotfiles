@@ -27,8 +27,12 @@ setup() {
     [[ -f "${ROOT_DIR}/home/.chezmoiscripts/windows/run_onchange_after_configure-ollama.ps1.tmpl" ]]
 }
 
-@test "brave-private allowlist exists" {
-    [[ -f "${ROOT_DIR}/home/dot_config/brave-private/allowlist.conf" ]]
+@test "brave-private allowlist and rules are created once, never overwritten" {
+    local dir="${ROOT_DIR}/home/dot_config/brave-private"
+    [ -f "${dir}/create_allowlist.conf" ]
+    [ ! -e "${dir}/allowlist.conf" ]
+    [ -f "${dir}/extension/create_rules.json" ]
+    [ ! -e "${dir}/extension/rules.json" ]
 }
 
 @test "brave-private extension manifest exists" {

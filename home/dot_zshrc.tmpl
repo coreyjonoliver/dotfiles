@@ -110,3 +110,9 @@ if command -v starship &>/dev/null; then
 else
     PROMPT='%F{blue}%~%f %F{green}❯%f '
 fi
+
+# --- Machine-local settings ---
+# Not managed by chezmoi. Keep tokens and private helpers in this file.
+if [[ -f "${HOME}/.zshrc.local" ]]; then
+    source "${HOME}/.zshrc.local"
+fi

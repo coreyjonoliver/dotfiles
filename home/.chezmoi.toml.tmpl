@@ -4,6 +4,9 @@
     github_username = "coreyjonoliver"
     personal = true
     use_1password = true
+    # Sign Git commits through 1Password. Set to false in chezmoi.toml on a
+    # machine that signs with its own key; "chezmoi init" keeps your value.
+    sign_with_1password = {{ dig "sign_with_1password" true . }}
 
 {{ if eq .chezmoi.os "windows" -}}
 [data.roles]
