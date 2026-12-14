@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1775070477855,
+  "lastUpdate": 1797267081293,
   "repoUrl": "https://github.com/coreyjonoliver/dotfiles",
   "entries": {
     "Benchmark": [
@@ -432,6 +432,37 @@ window.BENCHMARK_DATA = {
             "name": "pwsh startup (NoProfile)",
             "value": 0.25815853,
             "range": "0.0298889110224734",
+            "unit": "seconds",
+            "extra": "hyperfine --warmup 3 --runs 10"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "597530+coreyjonoliver@users.noreply.github.com",
+            "name": "Corey Oliver",
+            "username": "coreyjonoliver"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "6fddc2239d54a7c9b4e3885da7acba41c05834c2",
+          "message": "Restore CI and fix the test setup (#22)\n\n## What\n\n#19 deleted the hidden files at the repo root and everything in\n`.github`, apparently by accident: its title and description don't\nmention them, and `.chezmoiroot` had to be restored soon after. Since\nthen `main` has required four checks that could never run.\n\nThis restores those files, with these changes:\n\n- **CI** also runs the Bats suite on macOS, and its token is read-only.\n- **`.github/settings.yml`** sets `enforce_admins: false` instead of\n`true`, to match the live setting.\n\nIt also fixes what had broken or drifted:\n\n- **Bats setup:** `ROOT_DIR` pointed one directory above the repo, and\nsetup scripts weren't excluded, so running the tests could change the\nlocal machine. The path is fixed, any other source is refused, and\nscripts are excluded.\n- **PowerShell lint:** removed an unused variable from the Windows\nconfigure script. Because that script runs when its contents change, it\nwill run again on the next apply on Windows.\n- **Benchmarks:** hyperfine 2 changed its JSON export, which broke the\nmacOS benchmark. Both scripts now read the old and new formats.\n\n## Testing\n\n- All 40 Bats tests pass locally on macOS.\n- ShellCheck and PSScriptAnalyzer pass locally, including the Windows\nsetup scripts.\n- Both benchmark scripts ran on macOS with hyperfine 1.21.0 and 2.0.0.\n- The Pester tests and the workflows themselves were not run locally.\nThe CI and benchmark workflows run on this PR. The weekly snippet\ninstall doesn't.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-14T10:50:49-06:00",
+          "tree_id": "8fdd30815bfc918be76258299b8ae35b264f506c",
+          "url": "https://github.com/coreyjonoliver/dotfiles/commit/6fddc2239d54a7c9b4e3885da7acba41c05834c2"
+        },
+        "date": 1797267078156,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "pwsh startup (NoProfile)",
+            "value": 0.201837664,
+            "range": "0.00766913268181104",
             "unit": "seconds",
             "extra": "hyperfine --warmup 3 --runs 10"
           }
