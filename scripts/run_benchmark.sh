@@ -6,25 +6,28 @@ ROOT_DIR="$(dirname "${SCRIPT_DIR}")"
 
 echo "==> Benchmarking zsh interactive startup..."
 
-# Run hyperfine and capture JSON output
+# Run hyperfine and capture JSON output. hyperfine 2 stopped using a shell by
+# default; ask for one so results stay comparable with older runs.
 HYPERFINE_OUTPUT=$(mktemp)
 hyperfine \
+    --shell=default \
     --warmup 3 \
     --runs 10 \
     --export-json "${HYPERFINE_OUTPUT}" \
     'zsh -i -c exit'
 
-# Extract mean time and stddev from hyperfine JSON
-MEAN=$(python3 -c "
+# Extract a statistic in seconds. hyperfine 2 moved these under "summary".
+read_stat() {
+    python3 -c "
 import json, sys
-data = json.load(open('${HYPERFINE_OUTPUT}'))
-print(data['results'][0]['mean'])
-")
-STDDEV=$(python3 -c "
-import json, sys
-data = json.load(open('${HYPERFINE_OUTPUT}'))
-print(data['results'][0]['stddev'])
-")
+result = json.load(open(sys.argv[1]))['results'][0]
+stats = result['summary']['time_wall_clock'] if 'summary' in result else result
+print(stats[sys.argv[2]])
+" "${HYPERFINE_OUTPUT}" "$1"
+}
+
+MEAN=$(read_stat mean)
+STDDEV=$(read_stat stddev)
 
 # Format for benchmark-action (customSmallerIsBetter)
 cat > "${ROOT_DIR}/benchmark-results.json" << EOF
