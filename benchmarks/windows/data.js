@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797267081293,
+  "lastUpdate": 1797284091160,
   "repoUrl": "https://github.com/coreyjonoliver/dotfiles",
   "entries": {
     "Benchmark": [
@@ -463,6 +463,37 @@ window.BENCHMARK_DATA = {
             "name": "pwsh startup (NoProfile)",
             "value": 0.201837664,
             "range": "0.00766913268181104",
+            "unit": "seconds",
+            "extra": "hyperfine --warmup 3 --runs 10"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "597530+coreyjonoliver@users.noreply.github.com",
+            "name": "Corey Oliver",
+            "username": "coreyjonoliver"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "d9676577a891ee3f8d29c4b9bab59a67959bba70",
+          "message": "Keep machine-local settings out of the repo (#23)\n\nApplying the dotfiles used to overwrite settings that belong to one\nmachine. This gives those settings a place outside the repo.\n\n- **Shell:** `~/.zshrc` loads `~/.zshrc.local` last, if it exists.\nTokens and private helpers go there.\n- **Commit signing:** set `sign_with_1password = false` in\n`chezmoi.toml` on a machine that signs with its own key. Git then takes\nthe key from `~/.gitconfig`. Without the setting, the rendered Git\nconfig is byte-for-byte the same as before.\n- **Brave private profile:** the allowlist and its generated\n`rules.json` are created once and never overwritten. Later changes to\nthe starting list won't reach machines that already have one.\n- **Git ignore:** adds Claude Code's per-machine files.\n\n`chezmoi init` keeps the signing setting without prompting.\n`docs/SECRETS.md` covers both new options.\n\n**Tested:** all 43 Bats tests pass locally, including new ones for each\nchange except the ignore entries.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-14T21:34:18Z",
+          "tree_id": "13a800ed322d6bfd215436db1ec57fd9ed54b449",
+          "url": "https://github.com/coreyjonoliver/dotfiles/commit/d9676577a891ee3f8d29c4b9bab59a67959bba70"
+        },
+        "date": 1797284088438,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "pwsh startup (NoProfile)",
+            "value": 0.266537968,
+            "range": "0.0107715560425285",
             "unit": "seconds",
             "extra": "hyperfine --warmup 3 --runs 10"
           }
